@@ -55,6 +55,10 @@ fun MovieDetailsScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val isFavorite by viewModel.isFavorite(movieId).collectAsState(initial = false)
 
+    val streamingAvailability by viewModel.streamingAvailability.collectAsState()
+    val isStreamingLoading by viewModel.isStreamingLoading.collectAsState()
+    val streamingError by viewModel.streamingError.collectAsState()
+
     if (isLoading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
@@ -194,35 +198,76 @@ fun MovieDetailsScreen(
                     fontWeight = FontWeight.Bold
                 )
 
-                currentMovie.streamingAvailability.forEach { availability ->
-                    Column(modifier = Modifier.padding(vertical = 12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = if (availability.countryCode == "CL") "🇨🇱" else "🇺🇸",
-                                fontSize = 24.sp
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = availability.country,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.padding(top = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            availability.platforms.forEach { platform ->
-                                Surface(
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = RoundedCornerShape(8.dp),
-                                    modifier = Modifier.padding(end = 8.dp)
+                if (isStreamingLoading) {
+                    Text(
+                        text = "Loading availability...",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else if (streamingError != null) {
+                    Text(
+                        text = streamingError ?: "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else if (streamingAvailability.all { it.platforms.isEmpty() }) {
+                    Text(
+                        text = "Not currently available on the selected streaming platforms in Chile, the United States, or Italy. It may be available in cinemas or in other countries.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    streamingAvailability.forEach { availability ->
+                        Column(modifier = Modifier.padding(vertical = 12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = when (availability.countryCode) {
+                                        "CL" -> "🇨🇱"
+                                        "US" -> "🇺🇸"
+                                        "IT" -> "🇮🇹"
+                                        else -> "🌍"
+                                    },
+                                    fontSize = 24.sp
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = availability.country,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+
+                            if (availability.platforms.isEmpty()) {
+                                Text(
+                                    text = "Not currently available",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(top = 8.dp),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                Row(
+                                    modifier = Modifier.padding(top = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
-                                    Text(
-                                        text = platform,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                        style = MaterialTheme.typography.bodyMedium
-                                    )
+                                    availability.platforms.forEach { platform ->
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.surfaceVariant,
+                                            shape = RoundedCornerShape(8.dp),
+                                            modifier = Modifier.padding(end = 8.dp)
+                                        ) {
+                                            Text(
+                                                text = platform,
+                                                modifier = Modifier.padding(
+                                                    horizontal = 12.dp,
+                                                    vertical = 6.dp
+                                                ),
+                                                style = MaterialTheme.typography.bodyMedium
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }

@@ -24,9 +24,10 @@ class ProfileViewModel(
     val availableGenres: List<String> = movieRepository.getGenres().filter { it != "All" }
     
     val availableCountries = listOf(
+        CountryOption("All", ""),
         CountryOption("Chile", "CL"),
-        CountryOption("United States", "US"),
-        CountryOption("All", "")
+        CountryOption("USA", "US"),
+        CountryOption("Italy", "IT")
     )
 
     fun toggleGenre(genre: String) {
