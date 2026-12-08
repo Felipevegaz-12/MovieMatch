@@ -28,6 +28,7 @@ android {
 
         buildConfigField("String", "TMDB_API_KEY", "\"${localProperties.getProperty("TMDB_API_KEY", "")}\"")
         buildConfigField("String", "TMDB_ACCESS_TOKEN", "\"${localProperties.getProperty("TMDB_ACCESS_TOKEN", "")}\"")
+        buildConfigField("String", "WATCHMODE_API_KEY", "\"${localProperties.getProperty("WATCHMODE_API_KEY", "")}\"")
     }
 
     buildTypes {

@@ -113,9 +113,12 @@ fun ProfileScreen() {
                             selected = isSelected,
                             onClick = { viewModel.selectCountry(country.name, country.code) },
                             label = { 
-                                Text(
-                                    text = if (country.code.isNotEmpty()) "${getFlagEmoji(country.code)} ${country.name}" else country.name
-                                )
+                                val flag = when {
+                                    country.code.isNotEmpty() -> getFlagEmoji(country.code)
+                                    country.name == "All" -> "🌎"
+                                    else -> ""
+                                }
+                                Text(text = if (flag.isNotEmpty()) "$flag ${country.name}" else country.name)
                             }
                         )
                     }
