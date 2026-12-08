@@ -1,0 +1,5 @@
+- [x] Update `Screen.kt` and `MovieMatchNavGraph.kt` navigation with `prompt` argument support
+- [x] Update `AISearchBar.kt` and `HomeScreen.kt` to handle input submission
+- [x] Update `AiRecommendationViewModel.kt` and `AiRecommendationScreen.kt` to auto-trigger AI recommendation
+- [x] Update `MainActivity.kt` to launch `MainScreen()`
+- [x] Verify build and test
